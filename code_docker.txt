@@ -1,0 +1,158 @@
+#######################################################################
+# 🐳 DOCKER — ПОЛНАЯ ШПАРГАЛКА (ВСЁ В ОДНОМ)
+#######################################################################
+
+########################
+# 1. ПРОВЕРКА И ИНФО
+########################
+docker --version
+docker info
+docker help
+
+########################
+# 2. ОБРАЗЫ (IMAGES)
+########################
+docker pull python:3.11
+docker pull nginx
+docker images
+docker rmi IMAGE_ID
+docker image prune
+docker image prune -a
+
+########################
+# 3. КОНТЕЙНЕРЫ (RUN)
+########################
+docker run python
+docker run --name my_container python
+docker run -d nginx
+docker run -d -p 8000:8000 myapp
+docker run -v $(pwd):/app myapp
+docker run -e ENV=prod python
+
+########################
+# 4. УПРАВЛЕНИЕ КОНТЕЙНЕРАМИ
+########################
+docker ps
+docker ps -a
+docker stop CONTAINER_ID
+docker start CONTAINER_ID
+docker restart CONTAINER_ID
+docker rm CONTAINER_ID
+docker rm -f CONTAINER_ID
+
+########################
+# 5. ЛОГИ И ВХОД ВНУТРЬ
+########################
+docker logs CONTAINER_ID
+docker logs -f CONTAINER_ID
+docker exec -it CONTAINER_ID bash
+docker exec -it CONTAINER_ID sh
+
+########################
+# 6. DOCKERFILE (FASTAPI)
+########################
+# -------- Dockerfile --------
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# ----------------------------
+
+########################
+# 7. СБОРКА ОБРАЗА
+########################
+docker build -t fastapi_app .
+docker build --no-cache -t fastapi_app .
+
+########################
+# 8. DOCKER COMPOSE
+########################
+# ------ docker-compose.yml ------
+version: "3.9"
+
+services:
+  web:
+    build: .
+    container_name: fastapi_web
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+# --------------------------------
+
+########################
+# 9. COMPOSE КОМАНДЫ
+########################
+docker-compose up
+docker-compose up -d
+docker-compose down
+docker-compose build
+docker-compose ps
+docker-compose logs
+docker-compose logs -f
+
+########################
+# 10. VOLUMES
+########################
+docker volume ls
+docker volume create myvolume
+docker volume rm myvolume
+docker run -v myvolume:/data nginx
+
+########################
+# 11. NETWORKS
+########################
+docker network ls
+docker network create mynetwork
+docker network rm mynetwork
+docker run --network mynetwork nginx
+
+########################
+# 12. ОЧИСТКА DOCKER
+########################
+docker system df
+docker system prune
+docker system prune -a --volumes
+
+########################
+# 13. FASTAPI / DJANGO
+########################
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+python manage.py migrate
+python manage.py runserver 0.0.0.0:8000
+
+########################
+# 14. POSTGRES ПОДКЛЮЧЕНИЕ
+########################
+host=db
+port=5432
+user=postgres
+password=postgres
+database=app
+
+########################
+# 15. ЧАСТЫЕ ПРОБЛЕМЫ
+########################
+# порт занят → поменять -p
+# контейнер упал → docker logs
+# код не обновился → volumes / пересборка
+# модуль не найден → docker build --no-cache
+#######################################################################
